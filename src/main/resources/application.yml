@@ -28,18 +28,28 @@ management:
         include: health
   endpoint:
     health:
-      show-details: never
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
 
 logging:
   level:
     root: INFO
     '[com.koda.kodaticket]': INFO
+  pattern:
+    level: "%5p [correlationId=%X{correlationId:-none}]"
 
 kodaticket:
   ticket:
     max-page-size: 100
+    structured:
+      format:
+        console: logstash
     export: 
-      enabled: 0
+      enabled: false
+  cors:
+    allowed-origins: ["http://localhost:5173"]
 
   storage:
     root-directory: ${STORAGE_ROOT:./storage/tickets}

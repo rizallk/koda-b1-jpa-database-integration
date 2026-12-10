@@ -42,3 +42,8 @@ DELETE {{baseUrl}}/tickets/1
 ### Check Export feature
 GET {{baseUrl}}/tickets/export
 Accept: application/json
+
+### CORS
+OPTIONS {{baseUrl}}/api/v1/products/
+Origin: http://localhost:5173
+Access-Control-Request-Method: POST

@@ -4,6 +4,7 @@ import java.io.UncheckedIOException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
+import com.koda.kodaticket.common.filter.CorrelationIdFilter;
 import com.koda.kodaticket.storage.exception.AttachmentException;
 import com.koda.kodaticket.ticket.exception.InvalidTicketRequestException;
 import com.koda.kodaticket.ticket.exception.TicketNotFoundException;
@@ -98,6 +100,12 @@ public class GlobalExceptionHandler {
       HttpStatus status,
       String message) {
     ProblemDetail detail = ProblemDetail.forStatusAndDetail(status, message);
+
+    String correlationId = MDC.get(CorrelationIdFilter.MDC_KEY);
+
+    if (correlationId != null) {
+      detail.setProperty("correlationId", correlationId);
+    }
 
     return ResponseEntity
         .status(status)
