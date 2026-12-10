@@ -25,7 +25,8 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
   protected void doFilterInternal(
       HttpServletRequest request,
       HttpServletResponse response,
-      FilterChain filterChain) throws ServletException, IOException {
+      FilterChain filterChain)
+      throws ServletException, IOException {
     long startTime = System.nanoTime();
 
     String httpMethod = request.getMethod();
@@ -38,22 +39,30 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
       filterChain.doFilter(request, response);
       completed = true;
     } finally {
-      long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
+      long durationMs = TimeUnit.NANOSECONDS.toMillis(
+          System.nanoTime() - startTime);
 
-      // api/v1/ticket/{id}
+      // api/v1/product/{id}
       Object route = request.getAttribute(HandlerMapping.BEST_MATCHING_PATH_PATTERN_ATTRIBUTE);
       String routeName = route == null ? "unmapped" : route.toString();
 
       if (!completed) {
-        log.warn("[Filter] Request failed: method={}, route={}, durationMs={}", httpMethod, routeName, durationMs);
-      } else if (request.isAsyncStarted()) {
-        log.warn("[Filter] Async processing started: method={}, route={}, dispatchDurationMs={}", httpMethod, routeName,
+        log.warn("[Filter] Request failed: method={}, route={}, durationMs={}", httpMethod, routeName,
             durationMs);
+      } else if (request.isAsyncStarted()) {
+        log.debug("[Filter] Async processing started: method={}, route={}, dispatchDurationMs={}", httpMethod,
+            routeName, durationMs);
       } else {
         int status = response.getStatus();
         if (status >= 500) {
           log.warn("[Filter] Request Finished: method={}, route={}, status={}, durationMs={}", httpMethod,
-              routeName, status,
+              routeName, status, durationMs);
+        } else {
+          log.debug(
+              "[FILTER] Request finished: method={}, route={}, status={}, durationMs={}",
+              httpMethod,
+              routeName,
+              status,
               durationMs);
         }
       }

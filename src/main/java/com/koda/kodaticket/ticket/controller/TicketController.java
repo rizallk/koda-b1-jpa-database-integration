@@ -10,7 +10,6 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.koda.kodaticket.ticket.dto.TicketDto;
-import com.koda.kodaticket.ticket.exception.TicketRuleViolationException;
 import com.koda.kodaticket.ticket.model.Ticket;
 import com.koda.kodaticket.ticket.service.TicketService;
 
@@ -34,6 +32,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 
+// @CrossOrigin(origins = "http://localhost:5173")
 @Tag(name = "Ticket", description = "Ticket Management API")
 @RestController
 @RequestMapping("/api/v1/tickets")
@@ -44,7 +43,7 @@ public class TicketController {
     this.service = Objects.requireNonNull(service);
   }
 
-  @Operation(summary = "Get Ticket by ID", description = "Info Ticket by ID")
+  @Operation(summary = "Get Ticket by ID")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "Ticket found"),
       @ApiResponse(responseCode = "400", description = "Invalid ticket ID", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
@@ -59,6 +58,10 @@ public class TicketController {
     return ResponseEntity.of(service.findById(id).map(TicketDto.response::from));
   }
 
+  @Operation(summary = "Get All Tickets")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "Tickets found"),
+  })
   @GetMapping("/all")
   public ResponseEntity<ConcurrentMap<Long, TicketDto.response>> findAll() {
     ConcurrentMap<Long, TicketDto.response> response = service.findAll().entrySet().stream()
@@ -68,6 +71,10 @@ public class TicketController {
   }
 
   // Pagination
+  @Operation(summary = "Get All Tickets with Pagination")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "Tickets with pagination found"),
+  })
   @GetMapping
   public ResponseEntity<TicketDto.pageResponse> findPage(
       @Valid @ParameterObject TicketDto.filterRequest filters) {
@@ -77,6 +84,11 @@ public class TicketController {
     return ResponseEntity.ok(response);
   }
 
+  @Operation(summary = "Create Ticket")
+  @ApiResponses({
+      @ApiResponse(responseCode = "201", description = "Ticket created succesfully"),
+      @ApiResponse(responseCode = "400", description = "Invalid ticket", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
+  })
   @PostMapping
   public ResponseEntity<TicketDto.response> create(@Valid @RequestBody TicketDto.request request) {
     Ticket ticket = request.toTicket();
@@ -91,6 +103,11 @@ public class TicketController {
     return ResponseEntity.created(location).body(TicketDto.response.from(createdTicket));
   }
 
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "Ticket updated successfully"),
+      @ApiResponse(responseCode = "400", description = "Invalid ticket", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
+      @ApiResponse(responseCode = "404", description = "Ticket not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+  })
   @PutMapping("/{id}")
   public ResponseEntity<TicketDto.response> update(@PathVariable @Positive long id,
       @Valid @RequestBody TicketDto.updateRequest req) {
@@ -107,6 +124,10 @@ public class TicketController {
             .map(TicketDto.response::from));
   }
 
+  @ApiResponses({
+      @ApiResponse(responseCode = "204", description = "Ticket deleted successfully"),
+      @ApiResponse(responseCode = "404", description = "Ticket not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+  })
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> delete(
       @PathVariable @Positive long id) {
@@ -116,8 +137,9 @@ public class TicketController {
   }
 
   // =======================================
-  @ExceptionHandler(TicketRuleViolationException.class)
-  public ResponseEntity<Map<String, String>> handleBusinessRule(TicketRuleViolationException e) {
-    return ResponseEntity.status(422).body(Map.of("message", e.getMessage()));
-  }
+  // @ExceptionHandler(TicketRuleViolationException.class)
+  // public ResponseEntity<Map<String, String>>
+  // handleBusinessRule(TicketRuleViolationException e) {
+  // return ResponseEntity.status(422).body(Map.of("message", e.getMessage()));
+  // }
 }

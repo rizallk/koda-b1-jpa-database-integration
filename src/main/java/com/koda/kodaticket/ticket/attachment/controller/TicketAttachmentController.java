@@ -32,69 +32,69 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/tickets/{ticketId}/attachment")
 public class TicketAttachmentController {
-    private final TicketAttachmentService service;
+  private final TicketAttachmentService service;
 
-    // Upload attachment
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<TicketAttachmentDto.response> upload(@PathVariable long ticketId,
-            @RequestParam MultipartFile file) {
-        var attachment = service.upload(ticketId, file);
+  // Upload attachment
+  @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  public ResponseEntity<TicketAttachmentDto.response> upload(@PathVariable long ticketId,
+      @RequestParam MultipartFile file) {
+    var attachment = service.upload(ticketId, file);
 
-        URI location = UriComponentsBuilder
-                .fromPath("/api/v1/tickets/{ticketId}" + "/attachment/{fileId}/download")
-                .buildAndExpand(ticketId, attachment.id())
-                .toUri();
+    URI location = UriComponentsBuilder
+        .fromPath("/api/v1/tickets/{ticketId}" + "/attachment/{fileId}/download")
+        .buildAndExpand(ticketId, attachment.id())
+        .toUri();
 
-        return ResponseEntity.created(location).body(
-                TicketAttachmentDto.response.from(attachment));
-    }
+    return ResponseEntity.created(location).body(
+        TicketAttachmentDto.response.from(attachment));
+  }
 
-    // Download attachment
-    @GetMapping("/{fileId}/download")
-    public ResponseEntity<Resource> download(
-            @PathVariable long ticketId,
-            @PathVariable UUID fileId) {
+  // Download attachment
+  @GetMapping("/{fileId}/download")
+  public ResponseEntity<Resource> download(
+      @PathVariable long ticketId,
+      @PathVariable UUID fileId) {
 
-        // Mengambil metadata dan resource file.
-        var result = service.download(ticketId, fileId);
-        var metadata = result.metadata();
+    // Mengambil metadata dan resource file.
+    var result = service.download(ticketId, fileId);
+    var metadata = result.metadata();
 
-        // Menentukan nama file ketika di-download.
-        String disposition = ContentDisposition
+    // Menentukan nama file ketika di-download.
+    String disposition = ContentDisposition
 
-                .attachment()
+        .attachment()
 
-                .filename(
-                        metadata.originalFilename(),
-                        StandardCharsets.UTF_8)
+        .filename(
+            metadata.originalFilename(),
+            StandardCharsets.UTF_8)
 
-                .build()
-                .toString();
+        .build()
+        .toString();
 
-        return ResponseEntity.ok()
+    return ResponseEntity.ok()
 
-                // Menentukan tipe file.
-                .contentType(
-                        MediaType.parseMediaType(
-                                metadata.contentType()))
+        // Menentukan tipe file.
+        .contentType(
+            MediaType.parseMediaType(
+                metadata.contentType()))
 
-                // Menentukan ukuran file.
-                .contentLength(metadata.fileSize())
+        // Menentukan ukuran file.
+        .contentLength(metadata.fileSize())
 
-                // Menginstruksikan browser untuk download.
-                .header(
-                        HttpHeaders.CONTENT_DISPOSITION,
-                        disposition)
+        // Menginstruksikan browser untuk download.
+        .header(
+            HttpHeaders.CONTENT_DISPOSITION,
+            disposition)
 
-                // Mencegah MIME Type sniffing.
-                .header(
-                        "X-Content-Type-Options",
-                        "nosniff")
+        // Mencegah MIME Type sniffing.
+        .header(
+            "X-Content-Type-Options",
+            "nosniff")
 
-                // Mencegah penyimpanan response pada cache.
-                .cacheControl(CacheControl.noStore())
+        // Mencegah penyimpanan response pada cache.
+        .cacheControl(CacheControl.noStore())
 
-                // Mengirimkan resource file.
-                .body(result.resource());
-    }
+        // Mengirimkan resource file.
+        .body(result.resource());
+  }
 }
