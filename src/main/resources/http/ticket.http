@@ -7,7 +7,7 @@ GET {{baseUrl}}/tickets/all
 GET {{baseUrl}}/tickets?afterId=1&size=2
 
 ### Get ticket by id
-GET {{baseUrl}}/tickets/1
+GET {{baseUrl}}/tickets/-999
 
 ### Add ticket
 POST {{baseUrl}}/tickets
@@ -38,12 +38,3 @@ Content-Type: application/json
 
 ### Delete ticket
 DELETE {{baseUrl}}/tickets/1
-
-### Check Export feature
-GET {{baseUrl}}/tickets/export
-Accept: application/json
-
-### CORS
-OPTIONS {{baseUrl}}/api/v1/products/
-Origin: http://localhost:5173
-Access-Control-Request-Method: POST

@@ -1,7 +1,5 @@
 package com.koda.kodaticket.config;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -12,10 +10,12 @@ import org.springframework.context.annotation.Profile;
 import com.koda.kodaticket.ticket.config.TicketProperties;
 import com.koda.kodaticket.ticket.service.TicketService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Configuration(proxyBeanMethods = false)
 @Profile("dev")
 public class DevelopmentConfiguration {
-  private static final Logger log = LoggerFactory.getLogger(DevelopmentConfiguration.class);
 
   @Bean
   public ApplicationRunner developmentStartupLogger(

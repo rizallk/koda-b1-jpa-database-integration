@@ -23,6 +23,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import com.koda.kodaticket.ticket.attachment.dto.TicketAttachmentDto;
 import com.koda.kodaticket.ticket.attachment.service.TicketAttachmentService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
@@ -35,6 +36,7 @@ public class TicketAttachmentController {
   private final TicketAttachmentService service;
 
   // Upload attachment
+  @Operation(summary = "Upload File")
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public ResponseEntity<TicketAttachmentDto.response> upload(@PathVariable long ticketId,
       @RequestParam MultipartFile file) {
@@ -50,6 +52,7 @@ public class TicketAttachmentController {
   }
 
   // Download attachment
+  @Operation(summary = "Download File")
   @GetMapping("/{fileId}/download")
   public ResponseEntity<Resource> download(
       @PathVariable long ticketId,

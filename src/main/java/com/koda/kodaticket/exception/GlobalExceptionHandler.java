@@ -2,8 +2,6 @@ package com.koda.kodaticket.exception;
 
 import java.io.UncheckedIOException;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -22,10 +20,12 @@ import com.koda.kodaticket.ticket.exception.InvalidTicketRequestException;
 import com.koda.kodaticket.ticket.exception.TicketNotFoundException;
 import com.koda.kodaticket.ticket.exception.TicketRuleViolationException;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-  private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
   // Attachment Validation
   @ExceptionHandler(AttachmentException.class)

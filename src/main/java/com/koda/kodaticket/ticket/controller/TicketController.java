@@ -103,6 +103,7 @@ public class TicketController {
     return ResponseEntity.created(location).body(TicketDto.response.from(createdTicket));
   }
 
+  @Operation(summary = "Update Ticket")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "Ticket updated successfully"),
       @ApiResponse(responseCode = "400", description = "Invalid ticket", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
@@ -124,6 +125,7 @@ public class TicketController {
             .map(TicketDto.response::from));
   }
 
+  @Operation(summary = "Delete Ticket")
   @ApiResponses({
       @ApiResponse(responseCode = "204", description = "Ticket deleted successfully"),
       @ApiResponse(responseCode = "404", description = "Ticket not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))

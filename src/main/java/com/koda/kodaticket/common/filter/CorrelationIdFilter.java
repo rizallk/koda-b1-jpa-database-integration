@@ -18,7 +18,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @Order(Ordered.HIGHEST_PRECEDENCE + 1)
 public class CorrelationIdFilter extends OncePerRequestFilter {
   public static final String HEADER_NAME = "X-Correlation-ID";
-  public static final String MDC_KEY = "CorrelationId";
+  public static final String MDC_KEY = "correlationId";
 
   @Override
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)

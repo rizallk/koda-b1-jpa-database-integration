@@ -7,17 +7,17 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import com.koda.kodaticket.storage.config.FileStorageProperties;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class LocalFileStorageService implements FileStorageService {
-  private static final Logger log = LoggerFactory.getLogger(LocalFileStorageService.class);
 
   private final Path rootDirectory;
 

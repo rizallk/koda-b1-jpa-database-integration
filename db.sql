@@ -1,0 +1,1 @@
+CREATE DATABASE koda_ticket;

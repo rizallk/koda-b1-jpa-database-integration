@@ -1,0 +1,28 @@
+@baseUrl = http://localhost:9098/api/v1
+
+### Get all categories
+GET {{baseUrl}}/categories/all
+
+### Get ticket by id
+GET {{baseUrl}}/categories/1
+
+### Add ticket
+POST {{baseUrl}}/categories
+Content-Type: application/json
+
+{
+  "name": "HARDWARE",
+  "description": "Perangkat fisik internal perusahaan"
+}
+
+### Update ticket
+PUT {{baseUrl}}/categories/1
+Content-Type: application/json
+
+{
+  "name": "NETWORK",
+  "description": null
+}
+
+### Delete ticket
+DELETE {{baseUrl}}/categories/1
